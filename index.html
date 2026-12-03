@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onion_Soup — llama-server</title>
+<!--
+  Onion_Soup : banc d'essai d'échantillonnage pour llama-server (llama.cpp et forks).
+  Aucune dépendance, aucune étape de build : ouvrir ce fichier directement (file://).
+  Scripts classiques (pas de modules ES, bloqués en file://), tous en defer :
+  ils s'exécutent dans l'ordre ci-dessous, une fois le document analysé.
+  Les textes affichés viennent de js/i18n.js (attributs data-i18n*) : aucun texte en dur ici.
+-->
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/state.js"></script>
+<script defer src="js/util.js"></script>
+<script defer src="js/storage.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/markdown.js"></script>
+<script defer src="js/dialog.js"></script>
+<script defer src="js/help.js"></script>
+<script defer src="js/params.js"></script>
+<script defer src="js/api.js"></script>
+<script defer src="js/sampling.js"></script>
+<script defer src="js/render.js"></script>
+<script defer src="js/prompt.js"></script>
+<script defer src="js/msgtokens.js"></script>
+<script defer src="js/generate.js"></script>
+<script defer src="js/inject.js"></script>
+<script defer src="js/history.js"></script>
+<script defer src="js/ablation.js"></script>
+<script defer src="js/notebook.js"></script>
+<script defer src="js/tokenizer.js"></script>
+<script defer src="js/main.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>🧅 Onion_Soup</h1>
+  <input id="srv" value="http://127.0.0.1:8080" size="26" class="mono" data-i18n-aria="hdr.srvAria">
+  <button id="btn-connect" data-i18n="hdr.connect"></button>
+  <span class="dot" id="dot"></span>
+  <span class="model" id="model" data-i18n="model.none"></span>
+  <span class="grow"></span>
+  <span class="lang" role="group" data-i18n-aria="lang.title">
+    <button class="small" data-lang="fr">FR</button><button class="small" data-lang="en">EN</button>
+  </span>
+</header>
+
+<div class="bubble" id="bubble" role="tooltip"></div>
+
+<!-- Dialogue intégré (confirmations, saisie d'un nom) : voir js/dialog.js -->
+<div id="dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialog-msg">
+  <div class="dialog-box">
+    <p id="dialog-msg"></p>
+    <input id="dialog-input" class="mono" spellcheck="false" hidden>
+    <div class="row dialog-actions">
+      <span class="grow"></span>
+      <button id="dialog-cancel" data-i18n="dialog.cancel"></button>
+      <button id="dialog-ok" class="primary"></button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- ================= Colonne gauche : prompt + paramètres ================= -->
+  <div id="col-left">
+    <section class="card">
+      <h2 data-i18n="prompt.title"></h2>
+      <div class="tabs">
+        <button id="tab-chat" class="active" data-i18n="prompt.tabChat"></button>
+        <button id="tab-raw" data-i18n="prompt.tabRaw"></button>
+      </div>
+      <div id="chat-zone">
+        <label for="sys" data-i18n="prompt.sys"></label>
+        <textarea id="sys" rows="2"></textarea>
+        <label for="usr" data-i18n="prompt.usr"></label>
+        <textarea id="usr" rows="3"></textarea>
+        <div class="row msg-head">
+          <span class="small muted" data-i18n="msg.title"></span>
+          <span class="help" tabindex="0" data-help="msgtok">?</span>
+          <span class="grow"></span>
+          <select id="msg-group" data-i18n-aria="msg.groupAria"><option value="token" data-i18n="msg.byToken"></option><option value="word" data-i18n="msg.byWord"></option></select>
+          <button class="small" id="msg-all" data-i18n="msg.all"></button>
+          <button class="small" id="msg-invert" data-i18n="msg.invert"></button>
+        </div>
+        <div id="msg-chips"></div>
+        <div class="small muted" id="msg-info"></div>
+        <div id="msg-err" class="err"></div>
+        <div class="row">
+          <button class="small" id="btn-ablation" disabled data-i18n="abl.btn"></button>
+          <button class="small" id="btn-ablation-stop" hidden data-i18n="abl.stop"></button>
+          <span class="help" tabindex="0" data-help="ablation">?</span>
+          <span class="small muted" id="abl-est"></span>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <label for="kwargs" style="display:flex;gap:4px;align-items:center"><span data-i18n="kw.label"></span>
+            <span class="help" tabindex="0" data-help="kwargs">?</span></label>
+          <span class="grow"></span>
+          <button class="small" data-kwargs="olala" title='{"reasoning_effort":"disabled"}'>Olala</button>
+          <button class="small" data-kwargs="qwen" title='{"enable_thinking":false}'>Qwen</button>
+        </div>
+        <input id="kwargs" class="mono" spellcheck="false" value='{"reasoning_effort":"disabled"}' data-i18n-placeholder="kw.placeholder">
+        <div id="kwargs-err" class="err"></div>
+        <div class="row">
+          <button id="btn-template" class="grow" data-i18n="tpl.render"></button>
+          <button id="btn-notemplate" class="grow" data-i18n="tpl.none" data-i18n-title="tpl.noneTitle"></button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label for="raw" data-i18n="raw.label"></label>
+      </div>
+      <textarea id="raw" rows="6" spellcheck="false"></textarea>
+      <div class="row small muted" id="raw-info"></div>
+      <div class="small warn" id="raw-warn"></div>
+      <div class="row" style="margin-top:8px">
+        <label for="prefill" style="display:flex;gap:4px;align-items:center"><span data-i18n="prefill.label"></span>
+          <span class="help" tabindex="0" data-help="prefill">?</span></label>
+      </div>
+      <textarea id="prefill" rows="2" spellcheck="false" data-i18n-placeholder="prefill.placeholder"></textarea>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="samp.title"></h2>
+      <div class="row" style="margin-bottom:8px">
+        <button class="small" data-preset="creatif" data-i18n="preset.creatif"></button>
+        <button class="small" data-preset="greedy" data-i18n="preset.greedy"></button>
+        <button class="small" data-preset="anti" data-i18n="preset.anti"></button>
+        <button class="small" data-preset="light" data-i18n="preset.light"></button>
+        <button class="small" data-preset="soup" data-i18n="preset.soup"></button>
+        <span class="help" tabindex="0" data-help="presets">?</span>
+      </div>
+      <div id="params-base"></div>
+      <details id="adv">
+        <summary data-i18n="samp.adv"></summary>
+        <div id="params-adv"></div>
+      </details>
+      <h3 data-i18n="samp.draw"></h3>
+      <div class="row">
+        <span class="mono small muted" style="width:46px">seed</span>
+        <input id="seed" type="number" value="42" style="width:120px">
+        <button id="btn-dice" data-i18n-title="samp.diceTitle">🎲</button>
+        <label class="small"><input type="checkbox" id="seed-random"> <span data-i18n="samp.seedRandom"></span></label>
+      </div>
+      <div class="row small">
+        <label><input type="checkbox" id="post-probs"> <span data-i18n-html="samp.post"></span></label>
+        <span class="help" tabindex="0" data-help="post">?</span>
+        <label><input type="checkbox" id="ignore-eos"> ignore_eos</label>
+        <label><input type="checkbox" id="cache-prompt"> cache_prompt</label>
+        <span class="help" tabindex="0" data-help="cache">?</span>
+      </div>
+    </section>
+
+    <section class="card" id="abl-card" hidden>
+      <h2><span data-i18n="abl.title"></span>
+        <span class="row"><button class="small" id="btn-abl-export" data-i18n="abl.export"></button></span>
+      </h2>
+      <div class="small muted" id="abl-status"></div>
+      <div class="abl-wrap">
+        <table>
+          <thead><tr><th data-i18n="abl.thRemoved"></th><th data-i18n="abl.thOutput"></th><th data-i18n="abl.thMean"></th><th data-i18n="abl.thEnd"></th></tr></thead>
+          <tbody id="abl-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= Colonne centrale : actions + sortie + graphe ================= -->
+  <div id="col-mid">
+    <section class="card">
+      <div class="actionbar">
+        <button class="primary" id="btn-gen" data-i18n="mid.gen"></button>
+        <button id="btn-replay" data-i18n="mid.replay" data-i18n-title="mid.replayTitle"></button>
+        <button id="btn-stop" disabled data-i18n="mid.stop"></button>
+        <span class="kbd" data-i18n="mid.kbdGen"></span><span class="kbd" data-i18n="mid.kbdEsc"></span>
+        <span class="grow"></span>
+        <label class="small"><input type="checkbox" id="show-ws"> <span data-i18n="mid.showWs"></span></label>
+        <label class="small"><input type="checkbox" id="show-prompt"> <span data-i18n="mid.showPrompt"></span></label>
+      </div>
+      <div id="gen-err" class="err"></div>
+      <div class="scale">
+        <span data-i18n="scale.probable"></span><span class="bar"></span><span data-i18n="scale.surprising"></span>
+        <span class="chip-out" data-i18n="scale.violet"></span><span data-i18n="scale.outTop"></span>
+        <span class="flip-mark">⟂</span><span data-i18n="scale.flip"></span>
+      </div>
+      <div id="out" style="margin-top:8px" aria-live="polite"></div>
+      <div class="inject">
+        <span class="muted" data-i18n="inj.hint"></span>
+        <button class="small" id="btn-inject-sel" data-i18n="inj.range" data-i18n-title="inj.rangeTitle"></button>
+        <button class="small" id="btn-inject-peaks" data-i18n="inj.peaks" data-i18n-title="inj.peaksTitle"></button>
+        <label><span data-i18n="inj.threshold"></span> <input type="number" id="peak-bits" value="8" min="0" max="30" step="0.5"> <span data-i18n="inj.bits"></span></label>
+        <span class="help" tabindex="0" data-help="inject">?</span>
+        <span class="muted" id="inject-info"></span>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="card">
+      <h2><span data-i18n="chart.title"></span>
+        <button class="small" id="btn-unzoom" hidden data-i18n="chart.unzoom" data-i18n-title="chart.unzoomTitle"></button></h2>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--series-1)"></span><span data-i18n="chart.legendSurprise"></span></span>
+        <span><span class="sw" style="background:var(--series-2)"></span><span data-i18n="chart.legendEntropy"></span></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" role="img" data-i18n-aria="chart.aria"></canvas>
+        <div class="tooltip" id="tip"></div>
+      </div>
+    </section>
+
+    <section class="card" id="nb-card">
+      <h2><span><span data-i18n="nb.title"></span> <span class="help" tabindex="0" data-help="notebook">?</span></span>
+        <span class="row">
+          <span class="small muted" id="nb-state"></span>
+          <span class="seg" role="group" data-i18n-aria="nb.modeAria">
+            <button class="small" data-nb-mode="edit" data-i18n="nb.modeEdit"></button><button class="small" data-nb-mode="split" data-i18n="nb.modeSplit"></button><button class="small" data-nb-mode="preview" data-i18n="nb.modePreview"></button>
+          </span>
+        </span>
+      </h2>
+      <div class="nb-layout">
+        <aside class="nb-side">
+          <div id="nb-list" class="nb-list" role="list" data-i18n-aria="nb.listAria"></div>
+          <div class="nb-side-actions">
+            <button class="small" id="nb-new" data-i18n="nb.new"></button>
+            <button class="small" id="nb-rename" data-i18n="nb.rename"></button>
+            <button class="small" id="nb-delete" data-i18n="nb.delete"></button>
+            <button class="small" id="nb-export" data-i18n="nb.export" data-i18n-title="nb.exportTitle"></button>
+            <button class="small" id="nb-import" data-i18n="nb.import" data-i18n-title="nb.importTitle"></button>
+            <input type="file" id="nb-import-file" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple hidden>
+          </div>
+        </aside>
+        <div class="nb-main">
+          <div class="row nb-tools">
+            <button class="small" id="nb-ins-tpl" data-i18n="nb.insTpl"></button>
+            <button class="small" id="nb-ins-run" data-i18n="nb.insRun"></button>
+            <label class="small"><span data-i18n="nb.excerpt"></span> <input type="number" id="nb-excerpt" value="500" min="0" step="100"> <span data-i18n="nb.chars"></span></label>
+            <button class="small" id="nb-ins-sel" data-i18n="nb.insSel"></button>
+            <button class="small" id="nb-ins-abl" data-i18n="nb.insAbl" disabled></button>
+            <span class="small muted" id="nb-msg"></span>
+          </div>
+          <div id="nb-panes" class="nb-panes mode-split">
+            <textarea id="nb-text" spellcheck="false" data-i18n-aria="nb.editorAria" data-i18n-title="nb.editorTitle"></textarea>
+            <div id="nb-preview" class="md-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= Colonne droite : inspecteur, historique, outils ================= -->
+  <div id="col-right">
+    <section class="card">
+      <h2><span data-i18n="insp.title"></span> <span class="small muted" id="pin-state"></span></h2>
+      <div id="inspect" class="small muted"></div>
+    </section>
+
+    <section class="card">
+      <h2><span data-i18n="hist.title"></span>
+        <span class="row">
+          <button class="small" id="btn-export-cur" data-i18n="hist.exportCur"></button>
+          <button class="small" id="btn-export-all" data-i18n="hist.exportAll"></button>
+          <button class="small" id="btn-import" data-i18n="hist.import" data-i18n-title="hist.importTitle"></button>
+          <button class="small" id="btn-clear" data-i18n="hist.clear"></button>
+        </span>
+      </h2>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <div id="hist-warn" class="note warn"></div>
+      <div id="hist-msg" class="note"></div>
+      <div id="history" class="small muted"></div>
+      <div class="hist-foot note">
+        <label><input type="checkbox" id="persist"> <span data-i18n="hist.persist"></span></label>
+        <span id="hist-state"></span>
+        <span id="stored-left" hidden><span id="stored-left-text"></span>
+          <button class="small" id="btn-stored-load" data-i18n="hist.load"></button>
+          <button class="small" id="btn-stored-erase" data-i18n="hist.erase"></button></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="tok.title"></h2>
+      <textarea id="tok-in" rows="2" spellcheck="false" data-i18n-placeholder="tok.placeholder"></textarea>
+      <div class="row">
+        <button id="btn-tokenize" data-i18n="tok.btn"></button>
+        <label class="small"><input type="checkbox" id="tok-special" checked> <span data-i18n="tok.special"></span></label>
+      </div>
+      <div class="row">
+        <input id="detok-in" class="mono grow" data-i18n-placeholder="tok.detokPh">
+        <button id="btn-detok" data-i18n="tok.detok"></button>
+      </div>
+      <div class="row">
+        <input id="hex-in" class="mono grow" data-i18n-placeholder="tok.hexPh">
+        <button id="btn-hex" data-i18n="tok.hex"></button>
+      </div>
+      <div id="tokchips"></div>
+      <div id="tok-err" class="err"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

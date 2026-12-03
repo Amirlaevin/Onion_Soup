@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tests — markdown.js</title>
+<!--
+  Tests du rendu markdown du carnet. Ouvrir ce fichier dans le navigateur (file://), aucune dépendance.
+  Le titre de l'onglet devient « PASS n/n » ou « FAIL k/n » ; le détail s'affiche dans la page.
+  Trois familles :
+    1. cas attendus : sortie HTML exacte ;
+    2. cas hostiles : sortie exacte quand elle est connue, et invariants de sécurité sur le DOM produit ;
+    3. fuzz : textes de « soupe » aléatoires (graine fixe), invariants seulement, plus des tests de durée.
+-->
+<script src="../js/markdown.js"></script>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; background: #111; color: #eee; margin: 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  td { border-bottom: 1px solid #333; padding: 3px 6px; vertical-align: top; font: 12px ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+  .ok { color: #3c3; } .ko { color: #f66; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1 id="summary">…</h1>
+<table id="results"></table>
+<script src="markdown.test.js"></script>
+</body>
+</html>

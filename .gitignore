@@ -1,0 +1,28 @@
+# Éditeurs
+.zed/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+\#*\#
+.#*
+
+# Système
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.directory
+
+# Python (tools/)
+__pycache__/
+*.pyc
+
+# Exports de runs : données d'expérience, pas du code
+run-*.json
+runs-*.json
+ablation-*.json
+
+# Document de travail privé (reste sur le disque, hors dépôt)
+AGENTS.md
