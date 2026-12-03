@@ -43,7 +43,7 @@ Onion_Soup sert à comprendre comment un modèle se comporte aux limites de son 
 ## Pour aller plus loin
 
 - Historique des versions : [CHANGELOG.md](CHANGELOG.md).
-- Tests (outil de développement, non nécessaires pour utiliser la page) : [tests/ui/README.fr.md](tests/ui/README.fr.md).
+- Tests (outil de développement, non nécessaires pour utiliser la page) : [tests/ui/README.md](tests/ui/README.md).
 - Pour essayer sans modèle : `python3 tools/mock_server.py` lance un faux llama-server sur le port 8080.
 
 ## Licence
