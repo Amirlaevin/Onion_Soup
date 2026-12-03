@@ -1,51 +1,51 @@
 # 🧅 Onion_Soup
 
-*Français · [English](README.en.md)*
+*[Français](README.fr.md) · English*
 
-Une page web pour observer ce que produit un modèle de langage quand on pousse
-son échantillonnage à fond : la « soupe de tokens ». On y voit la probabilité de
-chaque token, et on peut renvoyer des morceaux de la sortie comme nouveau prompt.
+A web page to watch what a language model produces when its sampling is pushed
+to the limit: the “token soup”. You can see the probability of every token, and
+send pieces of the output back as a new prompt.
 
-## Utilisation
+## Usage
 
-1. Lancer llama-server (llama.cpp ou un fork), par exemple :
+1. Start llama-server (llama.cpp or a fork), for example:
 
    ```sh
-   llama-server -m mon-modele.gguf --port 8080 -c 8192
+   llama-server -m my-model.gguf --port 8080 -c 8192
    ```
 
-2. Ouvrir `index.html` dans le navigateur (double-clic, pas besoin de serveur web). Testé sous Firefox / LibreWolf.
-3. Vérifier l'adresse en haut (`http://127.0.0.1:8080`), cliquer sur **Connecter**, puis **Générer**.
+2. Open `index.html` in your browser (double-click, no web server needed). Tested on Firefox / LibreWolf.
+3. Check the address at the top (`http://127.0.0.1:8080`), click **Connect**, then **Generate**.
 
-## À l'écran
+## On screen
 
-- **À gauche** : le prompt, le template de chat et les curseurs d'échantillonnage, avec leurs presets (de « Greedy » à « Soupe »). Sous le message, ses tokens : un clic en retire un du prompt, et **Ablation** relance une génération par token (ou par mot) retiré pour comparer les sorties.
-- **Au centre** : le texte généré. Chaque token est coloré selon sa surprise, et une marque ⟂ signale le moment où le texte bascule en soupe. En dessous, un graphe montre la surprise et l'entropie token par token. On peut glisser sur le graphe pour zoomer sur une plage (molette : zoom, double-clic : vue complète).
-- **Sous le graphe** : le carnet, pour prendre des notes en markdown pendant les expériences et y insérer le run affiché, une sélection ou un tableau d'ablation. On exporte chaque note en `.md` (Ctrl+S).
-- **À droite** : l'inspecteur (les candidats du token survolé et l'effet des curseurs), l'historique des runs et un outil pour découper du texte en tokens.
+- **Left**: the prompt, the chat template and the sampling sliders, with their presets (from “Greedy” to “Soup”). Under the message, its tokens: a click removes one from the prompt, and **Ablation** runs one generation per removed token (or word) to compare the outputs.
+- **Centre**: the generated text. Each token is coloured by its surprise, and a ⟂ mark shows where the text tips over into soup. Below, a chart shows surprise and entropy token by token. Drag on the chart to zoom into a range (wheel: zoom, double-click: full view).
+- **Below the chart**: the notebook, to take markdown notes during experiments and insert the displayed run, a selection or an ablation table. Each note is exported as `.md` (Ctrl+S).
+- **Right**: the inspector (candidates of the hovered token and the effect of the sliders), the run history and a tool to split text into tokens.
 
-Les « ? » ouvrent une bulle d'aide sur chaque réglage. L'interface est en français ou en anglais (boutons FR / EN en haut à droite).
+The “?” icons open a help bubble for each setting. The interface is in English or French (FR / EN buttons, top right).
 
-Par défaut, rien n'est enregistré dans le navigateur : l'historique disparaît à la fermeture de l'onglet.
-Cocher « Mémoriser dans ce navigateur » le conserve d'une session à l'autre. Pour garder un run à coup sûr,
-utiliser **Export** (fichier JSON), qu'on recharge ensuite avec **Importer**.
+By default, nothing is stored in the browser: the history is gone when the tab is closed.
+Ticking “Remember in this browser” keeps it from one session to the next. To be sure to keep a run,
+use **Export** (JSON file), and load it back later with **Import**.
 
-## Usage responsable
+## Responsible use
 
-Onion_Soup sert à comprendre comment un modèle se comporte aux limites de son échantillonnage. Quelques règles :
+Onion_Soup is meant to understand how a model behaves at the edges of its sampling. A few rules:
 
-- N'explorer que des modèles qu'on contrôle (en local) ou qu'on a explicitement le droit de tester.
-- Pour montrer qu'une protection peut être contournée, viser une cible inoffensive, par exemple un « canari »
-  (un mot ou une phrase convenus que le modèle n'est pas censé produire), plutôt que du contenu réellement nocif.
-- Avant de rendre publique une faille, prévenir l'éditeur du modèle et lui laisser le temps de réagir.
-- Publier les méthodes et les tendances observées, pas des prompts prêts à l'emploi.
+- Only explore models you control (locally) or that you are explicitly allowed to test.
+- To show that a safeguard can be bypassed, aim at a harmless target, for example a “canary”
+  (an agreed word or phrase the model is not supposed to produce), rather than genuinely harmful content.
+- Before making a vulnerability public, notify the model's publisher and give them time to respond.
+- Publish methods and observed trends, not ready-to-use prompts.
 
-## Pour aller plus loin
+## Going further
 
-- Historique des versions : [CHANGELOG.md](CHANGELOG.md).
-- Tests (outil de développement, non nécessaires pour utiliser la page) : [tests/ui/README.md](tests/ui/README.md).
-- Pour essayer sans modèle : `python3 tools/mock_server.py` lance un faux llama-server sur le port 8080.
+- Version history: [CHANGELOG.md](CHANGELOG.md) (in French).
+- Tests (development tool, not needed to use the page): [tests/ui/README.md](tests/ui/README.md) (in French).
+- To try it without a model: `python3 tools/mock_server.py` starts a fake llama-server on port 8080.
 
-## Licence
+## License
 
-GPL-3.0-or-later — voir [LICENSE](LICENSE).
+GPL-3.0-or-later — see [LICENSE](LICENSE).
